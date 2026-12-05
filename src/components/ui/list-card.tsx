@@ -17,7 +17,7 @@ export function ListCard({
   showChevron?: boolean;
 }) {
   const base = cn(
-    'flex w-full items-center justify-between gap-3 rounded-xl border border-[#EEEEF1] bg-white p-3.5 text-left transition-colors active:bg-[#F7F7F9]',
+    'flex w-full items-center justify-between gap-3 rounded-2xl border border-[#EEEEF1]/95 bg-white/80 p-3.5 text-left shadow-[0_4px_16px_rgba(32,32,42,0.04)] backdrop-blur-md transition-colors active:bg-[#F7F7F9]',
     (href || onClick) && 'hover:border-[#BD078F]/40 cursor-pointer',
     className
   );

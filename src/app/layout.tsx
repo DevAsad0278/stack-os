@@ -3,6 +3,7 @@ import { Inter } from 'next/font/google';
 import './globals.css';
 import { OSStoreProvider } from '@/lib/store/os-store';
 import { ToastProvider } from '@/components/ui/toast';
+import { BootGate } from '@/components/layout/boot-gate';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 
@@ -22,7 +23,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={inter.variable}>
       <body className="min-h-screen bg-white font-sans text-[#20202A] antialiased">
         <ToastProvider>
-          <OSStoreProvider>{children}</OSStoreProvider>
+          <OSStoreProvider>
+            <BootGate>{children}</BootGate>
+          </OSStoreProvider>
         </ToastProvider>
       </body>
     </html>
