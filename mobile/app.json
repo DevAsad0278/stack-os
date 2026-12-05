@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "Stack Fellows OS",
+    "slug": "stack-fellows-os",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "stackfellows",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.stackfellows.os"
+    },
+    "android": {
+      "package": "com.stackfellows.os",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/logo.jpeg",
+        "backgroundColor": "#FFFFFF"
+      }
+    },
+    "plugins": ["expo-router"],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
