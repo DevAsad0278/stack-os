@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Eye, EyeOff, Lock, Mail } from 'lucide-react';
+import { Eye, EyeOff, Fingerprint, Lock, Mail } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/components/ui/toast';
 import { AmbientBackground, BottomWave, TopRightWave } from '@/components/layout/brand-ambient';
@@ -96,6 +96,28 @@ export default function LoginPage() {
               className="mt-2 flex h-12 w-full items-center justify-center rounded-xl bg-gradient-to-r from-[#F20B87] to-[#70005F] text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-95 cursor-pointer"
             >
               Sign In
+            </button>
+
+            <div className="relative flex items-center py-1">
+              <div className="flex-1 border-t border-[#EEEEF1]" />
+              <span className="px-3 text-[11px] font-medium text-[#777783]">or</span>
+              <div className="flex-1 border-t border-[#EEEEF1]" />
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                toast({
+                  title: 'Biometric Sign-In (Demo Preview)',
+                  description: 'Real fingerprint/WebAuthn requires backend auth setup.',
+                  variant: 'info',
+                });
+                router.push('/home');
+              }}
+              className="flex h-12 w-full items-center justify-center gap-2.5 rounded-xl border border-[#EEEEF1] bg-white/90 text-sm font-semibold text-[#20202A] transition-colors hover:bg-[#F7F7F9] cursor-pointer"
+            >
+              <Fingerprint className="h-5 w-5 text-[#BD078F]" />
+              Sign in with Fingerprint
             </button>
           </form>
         </div>

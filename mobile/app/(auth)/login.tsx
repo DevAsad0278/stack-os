@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -110,6 +111,26 @@ export default function LoginScreen() {
             <View style={{ marginTop: 8 }}>
               <PrimaryButton title="Sign In" onPress={handleSignIn} />
             </View>
+
+            <View style={styles.orRow}>
+              <View style={styles.orLine} />
+              <Text style={styles.orText}>or</Text>
+              <View style={styles.orLine} />
+            </View>
+
+            <Pressable
+              onPress={() => {
+                Alert.alert(
+                  'Biometric Sign-In (Demo)',
+                  'Simulated fingerprint check. Connect expo-local-authentication with backend tokens for production.',
+                  [{ text: 'Continue', onPress: () => router.replace('/(tabs)/home') }]
+                );
+              }}
+              style={({ pressed }) => [styles.bioBtn, pressed && { opacity: 0.85 }]}
+            >
+              <Ionicons name="finger-print-outline" size={20} color={COLORS.deepPink} />
+              <Text style={styles.bioText}>Sign in with Fingerprint</Text>
+            </Pressable>
           </View>
 
           <Text style={styles.footerNote}>
@@ -209,6 +230,37 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: COLORS.deepPink,
     marginBottom: 6,
+  },
+  orRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginVertical: 14,
+  },
+  orLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: COLORS.border,
+  },
+  orText: {
+    paddingHorizontal: 10,
+    fontSize: 11,
+    color: COLORS.textSecondary,
+  },
+  bioBtn: {
+    height: 48,
+    borderRadius: RADIUS.md,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    backgroundColor: 'rgba(255, 255, 255, 0.92)',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  bioText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: COLORS.textPrimary,
   },
   footerNote: {
     marginTop: 18,
