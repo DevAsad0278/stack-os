@@ -26,14 +26,14 @@ export default function NotificationsPage() {
     <div className="mx-auto max-w-4xl space-y-6">
       <PageHeader
         title="Notifications"
-        description="In-app alerts for tasks, project deadlines, invoices and leave approvals. (Local prototype)"
+        description="In-app alerts for tasks, project deadlines, invoices and leave approvals."
         actions={
           <>
             <Select
               aria-label="Filter notifications"
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
-              className="w-40"
+              className="w-36"
             >
               <option value="ALL">All Types</option>
               <option value="Task">Tasks</option>
@@ -67,20 +67,22 @@ export default function NotificationsPage() {
           {filtered.map((n) => (
             <div
               key={n.id}
-              className={`flex flex-wrap items-center justify-between gap-3 px-5 py-4 ${
+              className={`space-y-2.5 px-4 py-4 ${
                 !n.read ? 'bg-[#F20B87]/[0.03]' : ''
               }`}
             >
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
-                  {!n.read && <span className="h-2 w-2 rounded-full bg-[#F20B87]" />}
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2 min-w-0">
+                  {!n.read && <span className="h-2 w-2 shrink-0 rounded-full bg-[#F20B87]" />}
                   <StatusBadge label={n.type} />
                   <span className="text-sm font-semibold text-[#20202A]">{n.title}</span>
                 </div>
-                <p className="mt-1 text-sm text-[#777783]">{n.message}</p>
-                <p className="mt-0.5 text-[11px] text-[#777783]">{formatDateTime(n.createdAt)}</p>
+                <span className="shrink-0 text-[11px] text-[#777783]">
+                  {formatDateTime(n.createdAt)}
+                </span>
               </div>
-              <div className="flex items-center gap-2">
+              <p className="text-xs leading-relaxed text-[#777783]">{n.message}</p>
+              <div className="flex items-center justify-end gap-2">
                 {!n.read && (
                   <Button
                     size="sm"
