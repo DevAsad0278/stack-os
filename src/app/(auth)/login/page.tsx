@@ -3,22 +3,45 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Eye, EyeOff, Fingerprint, Lock, Mail } from 'lucide-react';
+import { Eye, EyeOff, Lock, Mail } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/components/ui/toast';
+import { useOSStore } from '@/lib/store/os-store';
 import { AmbientBackground, BottomWave, TopRightWave } from '@/components/layout/brand-ambient';
 
 export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
-  const [email, setEmail] = useState('hamza.tariq@stackfellows.example');
-  const [password, setPassword] = useState('demo-password');
+  const { refresh } = useOSStore();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    toast({ title: 'Signed in (Demo Prototype)', variant: 'info' });
-    router.push('/home');
+    setErrorMsg('');
+    setSubmitting(true);
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) {
+        setErrorMsg(data.error || 'Invalid email or password.');
+        setSubmitting(false);
+        return;
+      }
+      await refresh();
+      toast({ title: 'Signed in successfully' });
+      router.push('/home');
+    } catch {
+      setErrorMsg('Unable to reach authentication server.');
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -49,7 +72,7 @@ export default function LoginPage() {
           <form onSubmit={handleSubmit} className="mt-5 space-y-4">
             <div>
               <label className="mb-1.5 block text-xs font-semibold text-[#20202A]">
-                Email or Username
+                Work Email
               </label>
               <div className="relative">
                 <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#777783]" />
@@ -57,6 +80,7 @@ export default function LoginPage() {
                   type="email"
                   inputMode="email"
                   required
+                  placeholder="ceo@stackfellows.com"
                   className="h-12 rounded-xl border-[#EEEEF1] bg-white/90 pl-10"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -76,6 +100,7 @@ export default function LoginPage() {
                 <Input
                   type={showPassword ? 'text' : 'password'}
                   required
+                  placeholder="Enter your password"
                   className="h-12 rounded-xl border-[#EEEEF1] bg-white/90 pl-10 pr-11"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -91,39 +116,24 @@ export default function LoginPage() {
               </div>
             </div>
 
+            {errorMsg && (
+              <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+                {errorMsg}
+              </div>
+            )}
+
             <button
               type="submit"
-              className="mt-2 flex h-12 w-full items-center justify-center rounded-xl bg-gradient-to-r from-[#F20B87] to-[#70005F] text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-95 cursor-pointer"
+              disabled={submitting}
+              className="mt-2 flex h-12 w-full items-center justify-center rounded-xl bg-gradient-to-r from-[#F20B87] to-[#70005F] text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-95 disabled:opacity-60 cursor-pointer"
             >
-              Sign In
-            </button>
-
-            <div className="relative flex items-center py-1">
-              <div className="flex-1 border-t border-[#EEEEF1]" />
-              <span className="px-3 text-[11px] font-medium text-[#777783]">or</span>
-              <div className="flex-1 border-t border-[#EEEEF1]" />
-            </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                toast({
-                  title: 'Biometric Sign-In (Demo Preview)',
-                  description: 'Real fingerprint/WebAuthn requires backend auth setup.',
-                  variant: 'info',
-                });
-                router.push('/home');
-              }}
-              className="flex h-12 w-full items-center justify-center gap-2.5 rounded-xl border border-[#EEEEF1] bg-white/90 text-sm font-semibold text-[#20202A] transition-colors hover:bg-[#F7F7F9] cursor-pointer"
-            >
-              <Fingerprint className="h-5 w-5 text-[#BD078F]" />
-              Sign in with Fingerprint
+              {submitting ? 'Signing In...' : 'Sign In'}
             </button>
           </form>
         </div>
 
         <p className="relative z-10 mt-5 text-center text-[11px] text-[#777783]">
-          Stack Fellows Internal Workspace · Demo Prototype
+          Stack Fellows Internal Workspace
         </p>
 
         <BottomWave />
