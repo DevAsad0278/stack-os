@@ -132,9 +132,11 @@ export default function MorePage() {
         },
         ...(canManageSettings
           ? [
-              { label: 'Settings & Permissions', sub: 'Company profile & RBAC matrix', href: '/settings', icon: Settings },
+              { label: 'Account & Settings', sub: 'Fingerprint login, password & company', href: '/settings', icon: Settings },
             ]
-          : []),
+          : [
+              { label: 'Account & Settings', sub: 'Fingerprint login & password', href: '/settings', icon: Settings },
+            ]),
       ],
     },
   ];
