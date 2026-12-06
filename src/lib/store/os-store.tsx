@@ -168,20 +168,25 @@ export function OSStoreProvider({ children }: { children: React.ReactNode }) {
   const [meetings, setMeetings] = useState<CalendarMeeting[]>([]);
   const [settings, setSettings] = useState<CompanySettings>(DEFAULT_SETTINGS);
 
-  const refresh = useCallback(async () => {
-    setLoading(true);
-    setError(null);
+  const syncWorkspace = useCallback(async (silent = false) => {
+    if (!silent) {
+      setLoading(true);
+      setError(null);
+    }
     try {
       const res = await fetch('/api/workspace', { cache: 'no-store' });
       if (res.status === 401) {
         setAuthenticated(false);
         setCurrentUser(EMPTY_USER);
-        setLoading(false);
+        if (!silent) setLoading(false);
         return;
       }
       if (!res.ok) {
-        const body = (await res.json().catch(() => ({}))) as { error?: string };
-        throw new Error(body.error || 'Failed to load workspace.');
+        if (!silent) {
+          const body = (await res.json().catch(() => ({}))) as { error?: string };
+          throw new Error(body.error || 'Failed to load workspace.');
+        }
+        return;
       }
       const data = await res.json();
       setAuthenticated(true);
@@ -207,15 +212,43 @@ export function OSStoreProvider({ children }: { children: React.ReactNode }) {
       setMeetings(data.meetings ?? []);
       if (data.settings) setSettings(data.settings);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to reach server.');
+      if (!silent) {
+        setError(err instanceof Error ? err.message : 'Unable to reach server.');
+      }
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, []);
 
+  const refresh = useCallback(async () => {
+    await syncWorkspace(false);
+  }, [syncWorkspace]);
+
   useEffect(() => {
-    refresh();
-  }, [refresh]);
+    syncWorkspace(false);
+  }, [syncWorkspace]);
+
+  // Real-time background sync on focus, visibility, and 15s interval
+  useEffect(() => {
+    if (!authenticated) return;
+    const onFocus = () => {
+      syncWorkspace(true);
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') syncWorkspace(true);
+    };
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onVisibility);
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'visible') syncWorkspace(true);
+    }, 15_000);
+
+    return () => {
+      window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onVisibility);
+      clearInterval(timer);
+    };
+  }, [authenticated, syncWorkspace]);
 
   const logout = async () => {
     await apiFetch('/api/auth/logout', { method: 'POST' });
