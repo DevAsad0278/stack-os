@@ -32,7 +32,7 @@ export async function GET() {
       settingRows,
     ] = await Promise.all([
       query(
-        `SELECT id, name, email, phone, job_title, department, role, join_date::text, employment_status, avatar_initials, manager_id,
+        `SELECT id, name, email, phone, job_title, department, role, join_date::text, employment_status, avatar_initials, avatar_url, manager_id,
                 ${canSalaries ? 'monthly_salary_pkr::float8' : '0::float8 AS monthly_salary_pkr'},
                 leave_balance_days, attendance_rate::float8
          FROM sf_users WHERE active = TRUE ORDER BY name ASC`
@@ -75,7 +75,7 @@ export async function GET() {
       query(`SELECT id, task_id, title, done FROM sf_task_subtasks`),
       query(`SELECT id, task_id, author_id, body, created_at::text FROM sf_task_comments ORDER BY created_at ASC`),
       query(
-        `SELECT id, file_name, file_type, size_label, uploaded_by, upload_date::text, entity_type, entity_id, entity_label, visibility
+        `SELECT id, file_name, file_type, size_label, uploaded_by, upload_date::text, entity_type, entity_id, entity_label, visibility, file_url
          FROM sf_documents ORDER BY upload_date DESC`
       ),
       query(
@@ -130,6 +130,7 @@ export async function GET() {
         joinDate: r.join_date,
         employmentStatus: r.employment_status,
         avatarInitials: r.avatar_initials,
+        avatarUrl: r.avatar_url ?? undefined,
         managerId: r.manager_id,
         monthlySalaryPkr: r.monthly_salary_pkr ?? 0,
         leaveBalanceDays: r.leave_balance_days,
@@ -311,6 +312,7 @@ export async function GET() {
           entityId: d.entity_id,
           entityLabel: d.entity_label,
           visibility: d.visibility,
+          fileUrl: d.file_url ?? undefined,
         })),
       activityLog: activityRows.map((a) => ({
         id: a.id,

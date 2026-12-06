@@ -14,6 +14,7 @@ export interface AuthenticatedUser {
   jobTitle: string;
   employmentStatus: EmploymentStatus;
   avatarInitials: string;
+  avatarUrl?: string;
   mustChangePassword: boolean;
 }
 
@@ -26,6 +27,7 @@ interface UserRow {
   job_title: string;
   employment_status: EmploymentStatus;
   avatar_initials: string;
+  avatar_url: string | null;
   must_change_password: boolean;
   active: boolean;
 }
@@ -39,7 +41,7 @@ export async function getSessionUser(): Promise<AuthenticatedUser | null> {
     if (!payload) return null;
 
     const rows = await query<UserRow>(
-      `SELECT id, name, email, role, department, job_title, employment_status, avatar_initials, must_change_password, active
+      `SELECT id, name, email, role, department, job_title, employment_status, avatar_initials, avatar_url, must_change_password, active
        FROM sf_users WHERE id = $1 LIMIT 1`,
       [payload.sub]
     );
@@ -55,6 +57,7 @@ export async function getSessionUser(): Promise<AuthenticatedUser | null> {
       jobTitle: user.job_title,
       employmentStatus: user.employment_status,
       avatarInitials: user.avatar_initials,
+      avatarUrl: user.avatar_url ?? undefined,
       mustChangePassword: user.must_change_password,
     };
   } catch {

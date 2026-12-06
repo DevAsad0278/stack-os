@@ -15,6 +15,7 @@ export interface TeamMember {
   joinDate: string;
   employmentStatus: EmploymentStatus;
   avatarInitials: string;
+  avatarUrl?: string;
   managerId?: string;
   monthlySalaryPkr: number; // Restricted to CEO & authorized Finance
   leaveBalanceDays: number;
@@ -271,6 +272,7 @@ export interface DocumentRecord {
   entityId?: string;
   entityLabel: string;
   visibility: DocumentVisibility;
+  fileUrl?: string;
 }
 
 export interface ActivityLog {

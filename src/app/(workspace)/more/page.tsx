@@ -1,14 +1,16 @@
 'use client';
 
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   BarChart3,
   Bell,
   Bot,
   CalendarDays,
+  Camera,
   FileSpreadsheet,
   FileText,
+  Fingerprint,
   FolderOpen,
   LogOut,
   Receipt,
@@ -16,19 +18,76 @@ import {
   UserCheck,
   Wallet,
 } from 'lucide-react';
+import { startRegistration } from '@simplewebauthn/browser';
 import { ListCard } from '@/components/ui/list-card';
 import { StatusBadge } from '@/components/ui/badge';
 import { hasCapability } from '@/lib/permissions';
+import { uploadToCloudinary } from '@/lib/cloudinary/client';
 import { useOSStore } from '@/lib/store/os-store';
+import { useToast } from '@/components/ui/toast';
 
 export default function MorePage() {
   const router = useRouter();
-  const { currentUser, activeRole, notifications, logout } = useOSStore();
+  const { toast } = useToast();
+  const fileRef = useRef<HTMLInputElement | null>(null);
+  const { currentUser, activeRole, notifications, logout, refresh } = useOSStore();
+  const [busy, setBusy] = useState(false);
 
   const unreadCount = notifications.filter((n) => !n.read).length;
   const canViewFinance = hasCapability(activeRole, 'finance.view');
   const canManageInvoices = hasCapability(activeRole, 'invoices.manage');
   const canManageSettings = hasCapability(activeRole, 'settings.manage');
+
+  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setBusy(true);
+    try {
+      const uploaded = await uploadToCloudinary(file, 'avatar');
+      const res = await fetch('/api/profile/avatar', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ avatarUrl: uploaded.secureUrl }),
+      });
+      if (!res.ok) throw new Error('Failed to save profile photo.');
+      await refresh();
+      toast({ title: 'Profile photo updated' });
+    } catch (err) {
+      toast({
+        title: err instanceof Error ? err.message : 'Upload failed',
+        variant: 'error',
+      });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleRegisterFingerprint = async () => {
+    setBusy(true);
+    try {
+      const optRes = await fetch('/api/auth/biometric/register-options', { method: 'POST' });
+      const options = await optRes.json();
+      if (!optRes.ok) throw new Error(options.error || 'Could not start registration.');
+
+      const attestation = await startRegistration({ optionsJSON: options });
+      const verifyRes = await fetch('/api/auth/biometric/register-verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(attestation),
+      });
+      const verifyData = await verifyRes.json();
+      if (!verifyRes.ok) throw new Error(verifyData.error || 'Verification failed.');
+
+      toast({ title: 'Fingerprint registered on this device' });
+    } catch (err) {
+      toast({
+        title: err instanceof Error ? err.message : 'Fingerprint registration cancelled',
+        variant: 'error',
+      });
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const menuGroups = [
     {
@@ -62,7 +121,7 @@ export default function MorePage() {
     {
       title: 'Workspace & Intelligence',
       items: [
-        { label: 'Documents', sub: 'Client, project & company files', href: '/documents', icon: FolderOpen },
+        { label: 'Documents', sub: 'Cloudinary files & records', href: '/documents', icon: FolderOpen },
         { label: 'Reports & Analytics', sub: 'Role-scoped metrics & CSV', href: '/reports', icon: BarChart3 },
         { label: 'AI Business Assistant', sub: 'Authorized business Q&A', href: '/assistant', icon: Bot },
         {
@@ -82,17 +141,56 @@ export default function MorePage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between gap-3 rounded-xl border border-[#EEEEF1] bg-[#F7F7F9]/70 p-4">
-        <div className="flex min-w-0 items-center gap-3">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#70005F] text-sm font-semibold text-white">
-            {currentUser.avatarInitials}
-          </span>
-          <div className="min-w-0">
-            <div className="truncate text-sm font-semibold text-[#20202A]">{currentUser.name}</div>
-            <div className="truncate text-xs text-[#777783]">{currentUser.jobTitle}</div>
+      <div className="rounded-xl border border-[#EEEEF1] bg-[#F7F7F9]/70 p-4 space-y-3">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
+            {currentUser.avatarUrl ? (
+              <img
+                src={currentUser.avatarUrl}
+                alt={currentUser.name}
+                className="h-12 w-12 shrink-0 rounded-full object-cover border border-[#EEEEF1]"
+              />
+            ) : (
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#70005F] text-sm font-semibold text-white">
+                {currentUser.avatarInitials}
+              </span>
+            )}
+            <div className="min-w-0">
+              <div className="truncate text-sm font-semibold text-[#20202A]">{currentUser.name}</div>
+              <div className="truncate text-xs text-[#777783]">{currentUser.jobTitle}</div>
+            </div>
           </div>
+          <StatusBadge label={activeRole} tone="purple" />
         </div>
-        <StatusBadge label={activeRole} tone="purple" />
+
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/*"
+          className="hidden"
+          onChange={handleAvatarUpload}
+        />
+
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => fileRef.current?.click()}
+            className="flex h-9 items-center justify-center gap-1.5 rounded-lg border border-[#EEEEF1] bg-white text-xs font-medium text-[#20202A] cursor-pointer"
+          >
+            <Camera className="h-3.5 w-3.5 text-[#70005F]" />
+            Profile Photo
+          </button>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={handleRegisterFingerprint}
+            className="flex h-9 items-center justify-center gap-1.5 rounded-lg border border-[#EEEEF1] bg-white text-xs font-medium text-[#20202A] cursor-pointer"
+          >
+            <Fingerprint className="h-3.5 w-3.5 text-[#BD078F]" />
+            Enable Fingerprint
+          </button>
+        </div>
       </div>
 
       {menuGroups.map((group) => (

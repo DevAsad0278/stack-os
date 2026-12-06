@@ -3,7 +3,8 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Eye, EyeOff, Lock, Mail } from 'lucide-react';
+import { Eye, EyeOff, Fingerprint, Lock, Mail } from 'lucide-react';
+import { startAuthentication } from '@simplewebauthn/browser';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/components/ui/toast';
 import { useOSStore } from '@/lib/store/os-store';
@@ -44,6 +45,48 @@ export default function LoginPage() {
     }
   };
 
+  const handleFingerprintLogin = async () => {
+    setErrorMsg('');
+    if (!email.trim()) {
+      setErrorMsg('Enter your work email first to sign in with fingerprint.');
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const optRes = await fetch('/api/auth/biometric/login-options', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.trim() }),
+      });
+      const options = await optRes.json();
+      if (!optRes.ok) {
+        setErrorMsg(options.error || 'Fingerprint login unavailable.');
+        setSubmitting(false);
+        return;
+      }
+
+      const assertion = await startAuthentication({ optionsJSON: options });
+      const verifyRes = await fetch('/api/auth/biometric/login-verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(assertion),
+      });
+      const verifyData = (await verifyRes.json().catch(() => ({}))) as { error?: string };
+      if (!verifyRes.ok) {
+        setErrorMsg(verifyData.error || 'Fingerprint verification failed.');
+        setSubmitting(false);
+        return;
+      }
+
+      await refresh();
+      toast({ title: 'Signed in with Fingerprint' });
+      router.push('/home');
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Fingerprint prompt cancelled.');
+      setSubmitting(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#F7F7F9]">
       <div className="relative mx-auto flex min-h-screen w-full max-w-md flex-col justify-center overflow-hidden border-x border-[#EEEEF1] bg-white px-5 pb-36 pt-10">
@@ -64,7 +107,6 @@ export default function LoginPage() {
           </div>
         </div>
 
-        {/* Frosted Glass Login Card */}
         <div className="relative z-10 mt-6 rounded-[22px] border border-[#EEEEF1]/90 bg-white/80 p-6 shadow-[0_8px_30px_rgba(32,32,42,0.06)] backdrop-blur-xl">
           <h1 className="text-[22px] font-bold tracking-tight text-[#20202A]">Welcome Back</h1>
           <p className="mt-1 text-xs text-[#777783]">Sign in to manage your workspace</p>
@@ -128,6 +170,22 @@ export default function LoginPage() {
               className="mt-2 flex h-12 w-full items-center justify-center rounded-xl bg-gradient-to-r from-[#F20B87] to-[#70005F] text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-95 disabled:opacity-60 cursor-pointer"
             >
               {submitting ? 'Signing In...' : 'Sign In'}
+            </button>
+
+            <div className="relative flex items-center py-1">
+              <div className="flex-1 border-t border-[#EEEEF1]" />
+              <span className="px-3 text-[11px] font-medium text-[#777783]">or</span>
+              <div className="flex-1 border-t border-[#EEEEF1]" />
+            </div>
+
+            <button
+              type="button"
+              disabled={submitting}
+              onClick={handleFingerprintLogin}
+              className="flex h-12 w-full items-center justify-center gap-2.5 rounded-xl border border-[#EEEEF1] bg-white/90 text-sm font-semibold text-[#20202A] transition-colors hover:bg-[#F7F7F9] disabled:opacity-60 cursor-pointer"
+            >
+              <Fingerprint className="h-5 w-5 text-[#BD078F]" />
+              Sign in with Fingerprint
             </button>
           </form>
         </div>
