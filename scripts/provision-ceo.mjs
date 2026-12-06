@@ -36,8 +36,8 @@ async function main() {
     console.error('Error: DIRECT_URL or DATABASE_URL must be set.');
     process.exit(1);
   }
-  if (!initialPassword || initialPassword.length < 10) {
-    console.error('Error: CEO_INITIAL_PASSWORD must be set (minimum 10 characters).');
+  if (!initialPassword || initialPassword.length < 8) {
+    console.error('Error: CEO_INITIAL_PASSWORD must be set (minimum 8 characters).');
     process.exit(1);
   }
 
