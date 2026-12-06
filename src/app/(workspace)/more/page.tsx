@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   BarChart3,
@@ -32,6 +32,16 @@ export default function MorePage() {
   const fileRef = useRef<HTMLInputElement | null>(null);
   const { currentUser, activeRole, notifications, logout, refresh } = useOSStore();
   const [busy, setBusy] = useState(false);
+  const [bioEnabled, setBioEnabled] = useState(false);
+
+  useEffect(() => {
+    fetch('/api/auth/biometric/status', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { enabled?: boolean } | null) => {
+        if (d?.enabled) setBioEnabled(true);
+      })
+      .catch(() => {});
+  }, []);
 
   const unreadCount = notifications.filter((n) => !n.read).length;
   const canViewFinance = hasCapability(activeRole, 'finance.view');
@@ -63,6 +73,10 @@ export default function MorePage() {
   };
 
   const handleRegisterFingerprint = async () => {
+    if (bioEnabled) {
+      router.push('/settings');
+      return;
+    }
     setBusy(true);
     try {
       const optRes = await fetch('/api/auth/biometric/register-options', { method: 'POST' });
@@ -78,12 +92,19 @@ export default function MorePage() {
       const verifyData = await verifyRes.json();
       if (!verifyRes.ok) throw new Error(verifyData.error || 'Verification failed.');
 
+      setBioEnabled(true);
       toast({ title: 'Fingerprint registered on this device' });
     } catch (err) {
-      toast({
-        title: err instanceof Error ? err.message : 'Fingerprint registration cancelled',
-        variant: 'error',
-      });
+      const msg = err instanceof Error ? err.message : '';
+      if (msg.toLowerCase().includes('previously registered')) {
+        setBioEnabled(true);
+        toast({ title: 'Fingerprint is already enabled on this device!' });
+      } else {
+        toast({
+          title: msg || 'Fingerprint registration cancelled',
+          variant: 'error',
+        });
+      }
     } finally {
       setBusy(false);
     }
@@ -187,10 +208,14 @@ export default function MorePage() {
             type="button"
             disabled={busy}
             onClick={handleRegisterFingerprint}
-            className="flex h-9 items-center justify-center gap-1.5 rounded-lg border border-[#EEEEF1] bg-white text-xs font-medium text-[#20202A] cursor-pointer"
+            className={`flex h-9 items-center justify-center gap-1.5 rounded-lg border text-xs font-medium cursor-pointer ${
+              bioEnabled
+                ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                : 'border-[#EEEEF1] bg-white text-[#20202A]'
+            }`}
           >
-            <Fingerprint className="h-3.5 w-3.5 text-[#BD078F]" />
-            Enable Fingerprint
+            <Fingerprint className={`h-3.5 w-3.5 ${bioEnabled ? 'text-emerald-600' : 'text-[#BD078F]'}`} />
+            {bioEnabled ? 'Fingerprint Active' : 'Enable Fingerprint'}
           </button>
         </div>
       </div>
