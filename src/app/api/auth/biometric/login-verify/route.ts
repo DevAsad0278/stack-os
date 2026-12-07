@@ -24,8 +24,10 @@ export async function POST(req: NextRequest) {
     public_key: string;
     counter: string;
   }>(
-    'SELECT id, user_id, credential_id, public_key, counter::text FROM sf_webauthn_credentials WHERE credential_id = $1 AND user_id = $2 LIMIT 1',
-    [credentialId, saved.userId]
+    saved.userId === 'discoverable'
+      ? 'SELECT id, user_id, credential_id, public_key, counter::text FROM sf_webauthn_credentials WHERE credential_id = $1 LIMIT 1'
+      : 'SELECT id, user_id, credential_id, public_key, counter::text FROM sf_webauthn_credentials WHERE credential_id = $1 AND user_id = $2 LIMIT 1',
+    saved.userId === 'discoverable' ? [credentialId] : [credentialId, saved.userId]
   );
   const cred = credRows[0];
   if (!cred) {

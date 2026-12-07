@@ -47,16 +47,12 @@ export default function LoginPage() {
 
   const handleFingerprintLogin = async () => {
     setErrorMsg('');
-    if (!email.trim()) {
-      setErrorMsg('Enter your work email first to sign in with fingerprint.');
-      return;
-    }
     setSubmitting(true);
     try {
       const optRes = await fetch('/api/auth/biometric/login-options', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email.trim() }),
+        body: JSON.stringify({ email: email.trim() || undefined }),
       });
       const options = await optRes.json();
       if (!optRes.ok) {
