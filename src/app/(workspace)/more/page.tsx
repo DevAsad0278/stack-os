@@ -8,6 +8,7 @@ import {
   Bot,
   CalendarDays,
   Camera,
+  Download,
   FileSpreadsheet,
   FileText,
   Fingerprint,
@@ -22,6 +23,7 @@ import { startRegistration } from '@simplewebauthn/browser';
 import { ListCard } from '@/components/ui/list-card';
 import { StatusBadge } from '@/components/ui/badge';
 import { UserAvatar } from '@/components/ui/user-avatar';
+import { usePwaInstall } from '@/components/layout/pwa-install';
 import { hasCapability } from '@/lib/permissions';
 import { uploadToCloudinary } from '@/lib/cloudinary/client';
 import { useOSStore } from '@/lib/store/os-store';
@@ -33,6 +35,7 @@ export default function MorePage() {
   const fileRef = useRef<HTMLInputElement | null>(null);
   const { currentUser, activeRole, notifications, logout, refresh } = useOSStore();
   const [busy, setBusy] = useState(false);
+  const { canInstall, triggerInstall } = usePwaInstall();
   const [bioEnabled, setBioEnabled] = useState(false);
 
   useEffect(() => {
@@ -214,6 +217,17 @@ export default function MorePage() {
             {bioEnabled ? 'Fingerprint Active' : 'Enable Fingerprint'}
           </button>
         </div>
+
+        {canInstall && (
+          <button
+            type="button"
+            onClick={() => void triggerInstall()}
+            className="flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-[#70005F] text-xs font-medium text-white hover:bg-[#5c004e] cursor-pointer"
+          >
+            <Download className="h-3.5 w-3.5" />
+            Install Stack OS App on Home Screen
+          </button>
+        )}
       </div>
 
       {menuGroups.map((group) => (
