@@ -40,9 +40,20 @@ export async function POST(req: NextRequest) {
       );
 
       if (isSmtpConfigured()) {
+        const forwardedHost = req.headers.get('x-forwarded-host') || req.headers.get('host');
+        const proto = req.headers.get('x-forwarded-proto') || (forwardedHost?.startsWith('localhost') ? 'http' : 'https');
+        const envUrl = process.env.NEXT_PUBLIC_APP_URL;
+        const isEnvLocalhost = !envUrl || envUrl.includes('localhost') || envUrl.includes('127.0.0.1');
+
         const baseUrl =
-          process.env.NEXT_PUBLIC_APP_URL ||
-          `${req.headers.get('x-forwarded-proto') || 'http'}://${req.headers.get('host') || 'localhost:3000'}`;
+          forwardedHost && !forwardedHost.includes('localhost')
+            ? `${proto}://${forwardedHost}`
+            : !isEnvLocalhost
+            ? envUrl.replace(/\/$/, '')
+            : process.env.NODE_ENV === 'production'
+            ? 'https://app.stackfellows.com'
+            : 'http://localhost:3000';
+
         const resetUrl = `${baseUrl}/reset-password?token=${encodeURIComponent(rawToken)}`;
         await sendPasswordResetEmail(email, resetUrl);
       }
