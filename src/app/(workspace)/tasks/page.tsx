@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { AlertCircle, Plus, Search } from 'lucide-react';
+import { AlertCircle, Pencil, Plus, Search } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
 import { Input, Select, Textarea } from '@/components/ui/input';
@@ -27,6 +27,7 @@ export default function TasksPage() {
     projects,
     team,
     addTask,
+    updateTask,
     changeTaskStatus,
     toggleSubtask,
     addSubtask,
@@ -38,6 +39,12 @@ export default function TasksPage() {
 
   const [scope, setScope] = useState<'my' | 'all' | 'overdue' | 'done'>('my');
   const [search, setSearch] = useState('');
+  const [editOpen, setEditOpen] = useState(false);
+  const [editTitle, setEditTitle] = useState('');
+  const [editDesc, setEditDesc] = useState('');
+  const [editPriority, setEditPriority] = useState<Priority>('Medium');
+  const [editDueDate, setEditDueDate] = useState('');
+  const [editAssigneeId, setEditAssigneeId] = useState('');
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
   const [newSubtaskTitle, setNewSubtaskTitle] = useState('');
   const [newComment, setNewComment] = useState('');
@@ -163,7 +170,26 @@ export default function TasksPage() {
         {selectedTask && (
           <div className="space-y-4">
             <div className="flex items-center justify-between gap-2">
-              <StatusBadge label={selectedTask.priority} />
+              <div className="flex items-center gap-2">
+                <StatusBadge label={selectedTask.priority} />
+                {(canCreateAssign || selectedTask.assigneeId === currentUser.id) && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      setEditTitle(selectedTask.title);
+                      setEditDesc(selectedTask.description);
+                      setEditPriority(selectedTask.priority);
+                      setEditDueDate(selectedTask.dueDate.slice(0, 10));
+                      setEditAssigneeId(selectedTask.assigneeId);
+                      setEditOpen(true);
+                    }}
+                  >
+                    <Pencil className="h-3.5 w-3.5" />
+                    Edit
+                  </Button>
+                )}
+              </div>
               <Select
                 value={selectedTask.status}
                 onChange={(e) => {
@@ -255,6 +281,51 @@ export default function TasksPage() {
             </div>
           </div>
         )}
+      </BottomSheet>
+
+      {/* Create Task Bottom Sheet */}
+      <BottomSheet open={editOpen} onClose={() => setEditOpen(false)} title="Edit Task">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!selectedTask || !editTitle.trim()) return;
+            updateTask(selectedTask.id, {
+              title: editTitle.trim(),
+              description: editDesc.trim(),
+              priority: editPriority,
+              dueDate: editDueDate || selectedTask.dueDate,
+              ...(canCreateAssign && editAssigneeId ? { assigneeId: editAssigneeId } : {}),
+            });
+            setEditOpen(false);
+            toast({ title: 'Task updated' });
+          }}
+          className="space-y-3.5"
+        >
+          <Input required className="h-11" value={editTitle} onChange={(e) => setEditTitle(e.target.value)} placeholder="Task title *" />
+          <div className="grid grid-cols-2 gap-2.5">
+            <Select
+              disabled={!canCreateAssign}
+              value={editAssigneeId}
+              onChange={(e) => setEditAssigneeId(e.target.value)}
+              className="h-11"
+            >
+              {team.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.name}
+                </option>
+              ))}
+            </Select>
+            <Select value={editPriority} onChange={(e) => setEditPriority(e.target.value as Priority)} className="h-11">
+              <option value="Low">Low</option>
+              <option value="Medium">Medium</option>
+              <option value="High">High</option>
+              <option value="Urgent">Urgent</option>
+            </Select>
+          </div>
+          <Input type="date" required className="h-11" value={editDueDate} onChange={(e) => setEditDueDate(e.target.value)} />
+          <Textarea rows={2} value={editDesc} onChange={(e) => setEditDesc(e.target.value)} placeholder="Description" />
+          <Button type="submit" className="h-11 w-full justify-center">Save Changes</Button>
+        </form>
       </BottomSheet>
 
       {/* Create Task Bottom Sheet */}

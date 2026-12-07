@@ -5,6 +5,11 @@ import { requireAuth, writeAuditLog } from '@/lib/auth/guards';
 import { hasCapability } from '@/lib/permissions';
 
 const patchSchema = z.object({
+  title: z.string().min(2).optional(),
+  description: z.string().optional(),
+  priority: z.enum(['Low', 'Medium', 'High', 'Urgent']).optional(),
+  dueDate: z.string().optional(),
+  assigneeId: z.string().uuid().optional(),
   status: z.enum(['To Do', 'In Progress', 'In Review', 'Blocked', 'Done']).optional(),
   addSubtask: z.string().min(1).optional(),
   toggleSubtaskId: z.string().uuid().optional(),
@@ -28,6 +33,7 @@ export async function PATCH(
   }
 
   const canAll = hasCapability(auth.user.role, 'tasks.viewAll');
+  const canManage = hasCapability(auth.user.role, 'tasks.createAssign');
   if (!canAll && existing[0].assignee_id !== auth.user.id) {
     return NextResponse.json({ error: 'Forbidden.' }, { status: 403 });
   }
@@ -39,9 +45,39 @@ export async function PATCH(
   }
 
   const d = parsed.data;
-  if (d.status) {
-    await query('UPDATE sf_tasks SET status = $1, updated_at = NOW() WHERE id = $2', [d.status, id]);
-    await writeAuditLog(auth.user.id, 'Task Updated', 'Task', id, `Updated task status to ${d.status}.`);
+  const hasDetailUpdate =
+    d.title !== undefined ||
+    d.description !== undefined ||
+    d.priority !== undefined ||
+    d.dueDate !== undefined ||
+    d.assigneeId !== undefined;
+
+  if (hasDetailUpdate && !canManage && existing[0].assignee_id !== auth.user.id) {
+    return NextResponse.json({ error: 'Forbidden.' }, { status: 403 });
+  }
+
+  if (hasDetailUpdate || d.status) {
+    await query(
+      `UPDATE sf_tasks
+       SET title = COALESCE($1, title),
+           description = COALESCE($2, description),
+           priority = COALESCE($3, priority),
+           due_date = COALESCE($4::date, due_date),
+           assignee_id = COALESCE($5::uuid, assignee_id),
+           status = COALESCE($6, status),
+           updated_at = NOW()
+       WHERE id = $7`,
+      [
+        d.title ?? null,
+        d.description ?? null,
+        d.priority ?? null,
+        d.dueDate ?? null,
+        d.assigneeId ?? null,
+        d.status ?? null,
+        id,
+      ]
+    );
+    await writeAuditLog(auth.user.id, 'Task Updated', 'Task', id, `Updated task ${id}.`);
   }
   if (d.addSubtask) {
     await query('INSERT INTO sf_task_subtasks (task_id, title) VALUES ($1, $2)', [id, d.addSubtask]);

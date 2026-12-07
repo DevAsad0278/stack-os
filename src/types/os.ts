@@ -2,7 +2,7 @@ export type Role = 'CEO' | 'Project Manager' | 'Team Member' | 'Finance Manager'
 
 export type Department = 'Development' | 'Design' | 'Marketing' | 'Management' | 'Finance';
 
-export type EmploymentStatus = 'Active' | 'On Leave' | 'Inactive';
+export type EmploymentStatus = 'Active' | 'On Leave' | 'Inactive' | 'Internship';
 
 export interface TeamMember {
   id: string;

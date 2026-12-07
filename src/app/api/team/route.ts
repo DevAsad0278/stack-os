@@ -11,6 +11,8 @@ const schema = z.object({
   jobTitle: z.string().min(2),
   department: z.enum(['Development', 'Design', 'Marketing', 'Management', 'Finance']),
   role: z.enum(['CEO', 'Project Manager', 'Team Member', 'Finance Manager']),
+  employmentStatus: z.enum(['Active', 'On Leave', 'Inactive', 'Internship']).default('Active'),
+  phone: z.string().optional(),
   monthlySalaryPkr: z.number().min(0).default(0),
 });
 
@@ -34,9 +36,9 @@ export async function POST(req: NextRequest) {
 
   const pwHash = await hashPassword(d.password);
   const rows = await query<{ id: string }>(
-    `INSERT INTO sf_users (name, email, password_hash, job_title, department, role, avatar_initials, monthly_salary_pkr, must_change_password)
-     VALUES ($1, LOWER($2), $3, $4, $5, $6, $7, $8, TRUE) RETURNING id`,
-    [d.name, d.email, pwHash, d.jobTitle, d.department, d.role, initials || 'SF', d.monthlySalaryPkr]
+    `INSERT INTO sf_users (name, email, phone, password_hash, job_title, department, role, employment_status, avatar_initials, monthly_salary_pkr, must_change_password)
+     VALUES ($1, LOWER($2), $3, $4, $5, $6, $7, $8, $9, $10, TRUE) RETURNING id`,
+    [d.name, d.email, d.phone?.trim() || null, pwHash, d.jobTitle, d.department, d.role, d.employmentStatus, initials || 'SF', d.monthlySalaryPkr]
   );
 
   await writeAuditLog(auth.user.id, 'Team Member Added', 'User', rows[0].id, `Added ${d.name} (${d.role}).`);

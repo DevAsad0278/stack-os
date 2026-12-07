@@ -111,6 +111,7 @@ interface OSStoreValue {
   addTaskComment: (taskId: string, body: string) => void;
 
   addTeamMember: (data: Omit<TeamMember, 'id'> & { password?: string }) => TeamMember;
+  updateTeamMember: (id: string, patch: Partial<TeamMember>) => void;
   updateLeaveStatus: (leaveId: string, status: LeaveStatus) => void;
   addLeaveRequest: (data: Omit<LeaveRequest, 'id' | 'status'>) => void;
 
@@ -316,6 +317,7 @@ export function OSStoreProvider({ children }: { children: React.ReactNode }) {
   };
 
   const updateProject: OSStoreValue['updateProject'] = (id, patch) => {
+    setProjects((prev) => prev.map((p) => (p.id === id ? { ...p, ...patch } : p)));
     syncAfter(apiFetch(`/api/projects/${id}`, { method: 'PATCH', body: JSON.stringify(patch) }));
   };
 
@@ -351,6 +353,7 @@ export function OSStoreProvider({ children }: { children: React.ReactNode }) {
   };
 
   const updateTask: OSStoreValue['updateTask'] = (id, patch) => {
+    setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, ...patch } : t)));
     syncAfter(apiFetch(`/api/tasks/${id}`, { method: 'PATCH', body: JSON.stringify(patch) }));
   };
 
@@ -382,6 +385,14 @@ export function OSStoreProvider({ children }: { children: React.ReactNode }) {
       })
     );
     return temp;
+  };
+
+  const updateTeamMember: OSStoreValue['updateTeamMember'] = (id, patch) => {
+    setTeam((prev) => prev.map((m) => (m.id === id ? { ...m, ...patch } : m)));
+    if (currentUser.id === id) {
+      setCurrentUser((prev) => ({ ...prev, ...patch }));
+    }
+    syncAfter(apiFetch(`/api/team/${id}`, { method: 'PATCH', body: JSON.stringify(patch) }));
   };
 
   const updateLeaveStatus = (leaveId: string, status: LeaveStatus) => {
@@ -516,6 +527,7 @@ export function OSStoreProvider({ children }: { children: React.ReactNode }) {
         addSubtask,
         addTaskComment,
         addTeamMember,
+        updateTeamMember,
         updateLeaveStatus,
         addLeaveRequest,
         addExpense,

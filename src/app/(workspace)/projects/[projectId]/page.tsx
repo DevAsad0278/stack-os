@@ -2,12 +2,13 @@
 
 import React, { use, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Plus } from 'lucide-react';
+import { ArrowLeft, Pencil, Plus } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader } from '@/components/ui/card';
 import { StatusBadge } from '@/components/ui/badge';
 import { Dialog } from '@/components/ui/dialog';
+import { BottomSheet } from '@/components/ui/bottom-sheet';
 import { Input, Select, Textarea } from '@/components/ui/input';
 import { EmptyState } from '@/components/ui/empty-state';
 import { UserAvatar } from '@/components/ui/user-avatar';
@@ -16,7 +17,7 @@ import { hasCapability } from '@/lib/permissions';
 import { calcInvoiceAmounts, calcProjectProgress } from '@/lib/selectors';
 import { useOSStore } from '@/lib/store/os-store';
 import { useToast } from '@/components/ui/toast';
-import type { MilestoneStatus, ProjectStatus } from '@/types/os';
+import type { MilestoneStatus, Priority, ProjectStatus } from '@/types/os';
 
 const TABS = ['Overview', 'Tasks', 'Milestones', 'Team', 'Files', 'Finance', 'Activity'] as const;
 
@@ -52,6 +53,14 @@ export default function ProjectDetailPage({
   const [msDue, setMsDue] = useState('2026-12-22');
   const [msDesc, setMsDesc] = useState('');
   const [handoverDraft, setHandoverDraft] = useState<string | null>(null);
+  const [editOpen, setEditOpen] = useState(false);
+  const [editName, setEditName] = useState('');
+  const [editDesc, setEditDesc] = useState('');
+  const [editPriority, setEditPriority] = useState<Priority>('Medium');
+  const [editStart, setEditStart] = useState('');
+  const [editDeadline, setEditDeadline] = useState('');
+  const [editBudget, setEditBudget] = useState('0');
+  const [editManagerId, setEditManagerId] = useState('');
 
   const project = projects.find((p) => p.id === projectId);
   if (!project) {
@@ -112,6 +121,33 @@ export default function ProjectDetailPage({
     toast({ title: 'Milestone added' });
   };
 
+  const openEditProject = () => {
+    setEditName(project.name);
+    setEditDesc(project.description);
+    setEditPriority(project.priority);
+    setEditStart(project.startDate.slice(0, 10));
+    setEditDeadline(project.targetDeadline.slice(0, 10));
+    setEditBudget(String(project.budget ?? 0));
+    setEditManagerId(project.managerId);
+    setEditOpen(true);
+  };
+
+  const handleSaveProject = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editName.trim()) return;
+    updateProject(project.id, {
+      name: editName.trim(),
+      description: editDesc.trim(),
+      priority: editPriority,
+      startDate: editStart || project.startDate,
+      targetDeadline: editDeadline || project.targetDeadline,
+      budget: Math.max(0, Number(editBudget) || 0),
+      managerId: editManagerId || project.managerId,
+    });
+    setEditOpen(false);
+    toast({ title: 'Project updated' });
+  };
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -133,23 +169,29 @@ export default function ProjectDetailPage({
               </Link>
             )}
             {canManage && (
-              <Select
-                aria-label="Project status"
-                value={project.status}
-                onChange={(e) => {
-                  changeProjectStatus(project.id, e.target.value as ProjectStatus);
-                  toast({ title: `Status updated to ${e.target.value}` });
-                }}
-                className="w-40"
-              >
-                <option value="Planning">Planning</option>
-                <option value="In Progress">In Progress</option>
-                <option value="Review">Review</option>
-                <option value="Completed">Completed</option>
-                <option value="Delivered">Delivered</option>
-                <option value="On Hold">On Hold</option>
-                <option value="Cancelled">Cancelled</option>
-              </Select>
+              <>
+                <Button variant="outline" size="sm" onClick={openEditProject}>
+                  <Pencil className="h-3.5 w-3.5" />
+                  Edit
+                </Button>
+                <Select
+                  aria-label="Project status"
+                  value={project.status}
+                  onChange={(e) => {
+                    changeProjectStatus(project.id, e.target.value as ProjectStatus);
+                    toast({ title: `Status updated to ${e.target.value}` });
+                  }}
+                  className="w-40"
+                >
+                  <option value="Planning">Planning</option>
+                  <option value="In Progress">In Progress</option>
+                  <option value="Review">Review</option>
+                  <option value="Completed">Completed</option>
+                  <option value="Delivered">Delivered</option>
+                  <option value="On Hold">On Hold</option>
+                  <option value="Cancelled">Cancelled</option>
+                </Select>
+              </>
             )}
           </>
         }
@@ -463,6 +505,34 @@ export default function ProjectDetailPage({
           </div>
         </form>
       </Dialog>
+
+      <BottomSheet open={editOpen} onClose={() => setEditOpen(false)} title="Edit Project">
+        <form onSubmit={handleSaveProject} className="space-y-3.5">
+          <Input required className="h-11" value={editName} onChange={(e) => setEditName(e.target.value)} placeholder="Project Name *" />
+          <Textarea rows={3} value={editDesc} onChange={(e) => setEditDesc(e.target.value)} placeholder="Description" />
+          <div className="grid grid-cols-2 gap-2.5">
+            <Select value={editPriority} onChange={(e) => setEditPriority(e.target.value as Priority)} className="h-11">
+              <option value="Low">Low</option>
+              <option value="Medium">Medium</option>
+              <option value="High">High</option>
+              <option value="Urgent">Urgent</option>
+            </Select>
+            <Input type="number" inputMode="numeric" min={0} className="h-11" value={editBudget} onChange={(e) => setEditBudget(e.target.value)} placeholder="Budget (PKR)" />
+          </div>
+          <div className="grid grid-cols-2 gap-2.5">
+            <Input type="date" className="h-11" value={editStart} onChange={(e) => setEditStart(e.target.value)} />
+            <Input type="date" className="h-11" value={editDeadline} onChange={(e) => setEditDeadline(e.target.value)} />
+          </div>
+          <Select value={editManagerId} onChange={(e) => setEditManagerId(e.target.value)} className="h-11">
+            {team.map((m) => (
+              <option key={m.id} value={m.id}>
+                Manager: {m.name}
+              </option>
+            ))}
+          </Select>
+          <Button type="submit" className="h-11 w-full justify-center">Save Changes</Button>
+        </form>
+      </BottomSheet>
     </div>
   );
 }

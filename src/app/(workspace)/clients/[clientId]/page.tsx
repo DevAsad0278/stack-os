@@ -2,13 +2,13 @@
 
 import React, { use, useState } from 'react';
 import Link from 'next/link';
-import { Archive, Copy, MessageSquare, Phone, Plus } from 'lucide-react';
+import { Archive, Copy, MessageSquare, Pencil, Phone, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { StatusBadge } from '@/components/ui/badge';
 import { ConfirmDialog } from '@/components/ui/dialog';
 import { BottomSheet } from '@/components/ui/bottom-sheet';
-import { Select, Textarea } from '@/components/ui/input';
+import { Input, Select, Textarea } from '@/components/ui/input';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ListCard } from '@/components/ui/list-card';
 import { formatCurrency, formatDate, formatDateTime } from '@/lib/formatters';
@@ -16,7 +16,7 @@ import { hasCapability } from '@/lib/permissions';
 import { calcInvoiceAmounts } from '@/lib/selectors';
 import { useOSStore } from '@/lib/store/os-store';
 import { useToast } from '@/components/ui/toast';
-import type { ClientActivityType, LeadStage } from '@/types/os';
+import type { ClientActivityType, ClientType, LeadSource, LeadStage } from '@/types/os';
 
 const TABS = ['Overview', 'Projects', 'Invoices', 'Payments', 'Activity', 'Notes'] as const;
 const LEAD_STAGES: LeadStage[] = ['New Lead', 'Contacted', 'Qualified', 'Proposal Sent', 'Won', 'Lost'];
@@ -49,6 +49,18 @@ export default function ClientDetailPage({
   const [actType, setActType] = useState<ClientActivityType>('Note');
   const [actSummary, setActSummary] = useState('');
   const [editNotes, setEditNotes] = useState<string | null>(null);
+  const [editOpen, setEditOpen] = useState(false);
+  const [editName, setEditName] = useState('');
+  const [editCompany, setEditCompany] = useState('');
+  const [editContact, setEditContact] = useState('');
+  const [editEmail, setEditEmail] = useState('');
+  const [editPhone, setEditPhone] = useState('');
+  const [editWhatsapp, setEditWhatsapp] = useState('');
+  const [editCountry, setEditCountry] = useState('');
+  const [editAddress, setEditAddress] = useState('');
+  const [editWebsite, setEditWebsite] = useState('');
+  const [editClientType, setEditClientType] = useState<ClientType>('Project-Based');
+  const [editLeadSource, setEditLeadSource] = useState<LeadSource>('Referral');
 
   const client = clients.find((c) => c.id === clientId);
   if (!client) {
@@ -91,6 +103,41 @@ export default function ClientDetailPage({
     toast({ title: 'Demo activity logged locally' });
   };
 
+  const openEditClient = () => {
+    setEditName(client.name);
+    setEditCompany(client.company);
+    setEditContact(client.contactPerson);
+    setEditEmail(client.email);
+    setEditPhone(client.phone);
+    setEditWhatsapp(client.whatsapp);
+    setEditCountry(client.country);
+    setEditAddress(client.address);
+    setEditWebsite(client.website ?? '');
+    setEditClientType(client.clientType);
+    setEditLeadSource(client.leadSource);
+    setEditOpen(true);
+  };
+
+  const handleSaveClient = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editName.trim() || !editEmail.trim()) return;
+    updateClient(client.id, {
+      name: editName.trim(),
+      company: editCompany.trim() || editName.trim(),
+      contactPerson: editContact.trim() || editName.trim(),
+      email: editEmail.trim(),
+      phone: editPhone.trim(),
+      whatsapp: editWhatsapp.trim(),
+      country: editCountry.trim(),
+      address: editAddress.trim(),
+      website: editWebsite.trim() || undefined,
+      clientType: editClientType,
+      leadSource: editLeadSource,
+    });
+    setEditOpen(false);
+    toast({ title: 'Client details updated' });
+  };
+
   return (
     <div className="space-y-4">
       {/* Profile Header */}
@@ -102,7 +149,15 @@ export default function ClientDetailPage({
               {client.company} · {client.country}
             </p>
           </div>
-          <StatusBadge label={client.status} />
+          <div className="flex items-center gap-2 shrink-0">
+            <StatusBadge label={client.status} />
+            {canManage && (
+              <Button size="sm" variant="outline" onClick={openEditClient}>
+                <Pencil className="h-3.5 w-3.5" />
+                Edit
+              </Button>
+            )}
+          </div>
         </div>
 
         {/* Quick Mobile Actions */}
@@ -369,6 +424,43 @@ export default function ClientDetailPage({
           <Button type="submit" className="h-11 w-full justify-center">
             Save Activity
           </Button>
+        </form>
+      </BottomSheet>
+
+      <BottomSheet open={editOpen} onClose={() => setEditOpen(false)} title="Edit Client">
+        <form onSubmit={handleSaveClient} className="space-y-3">
+          <Input required className="h-11" value={editName} onChange={(e) => setEditName(e.target.value)} placeholder="Client Name *" />
+          <div className="grid grid-cols-2 gap-2.5">
+            <Input className="h-11" value={editCompany} onChange={(e) => setEditCompany(e.target.value)} placeholder="Company" />
+            <Input className="h-11" value={editContact} onChange={(e) => setEditContact(e.target.value)} placeholder="Contact Person" />
+          </div>
+          <Input type="email" required className="h-11" value={editEmail} onChange={(e) => setEditEmail(e.target.value)} placeholder="Email *" />
+          <div className="grid grid-cols-2 gap-2.5">
+            <Input className="h-11" value={editPhone} onChange={(e) => setEditPhone(e.target.value)} placeholder="Phone" />
+            <Input className="h-11" value={editWhatsapp} onChange={(e) => setEditWhatsapp(e.target.value)} placeholder="WhatsApp" />
+          </div>
+          <div className="grid grid-cols-2 gap-2.5">
+            <Input className="h-11" value={editCountry} onChange={(e) => setEditCountry(e.target.value)} placeholder="Country" />
+            <Input className="h-11" value={editWebsite} onChange={(e) => setEditWebsite(e.target.value)} placeholder="Website" />
+          </div>
+          <Input className="h-11" value={editAddress} onChange={(e) => setEditAddress(e.target.value)} placeholder="Address" />
+          <div className="grid grid-cols-2 gap-2.5">
+            <Select value={editClientType} onChange={(e) => setEditClientType(e.target.value as ClientType)} className="h-11">
+              <option value="Project-Based">Project-Based</option>
+              <option value="Retainer">Retainer</option>
+              <option value="Enterprise">Enterprise</option>
+              <option value="Startup">Startup</option>
+            </Select>
+            <Select value={editLeadSource} onChange={(e) => setEditLeadSource(e.target.value as LeadSource)} className="h-11">
+              <option value="Referral">Referral</option>
+              <option value="LinkedIn">LinkedIn</option>
+              <option value="Website">Website</option>
+              <option value="Upwork">Upwork</option>
+              <option value="Outbound">Outbound</option>
+              <option value="Event">Event</option>
+            </Select>
+          </div>
+          <Button type="submit" className="h-11 w-full justify-center">Save Changes</Button>
         </form>
       </BottomSheet>
 

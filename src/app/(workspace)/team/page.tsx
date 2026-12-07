@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { Plus, Search, ShieldCheck } from 'lucide-react';
+import { Pencil, Plus, Search, ShieldCheck } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -11,11 +11,12 @@ import { FilterChips } from '@/components/ui/filter-chips';
 import { ListCard } from '@/components/ui/list-card';
 import { BottomSheet } from '@/components/ui/bottom-sheet';
 import { UserAvatar } from '@/components/ui/user-avatar';
+import { EditMemberSheet } from '@/components/team/edit-member-sheet';
 import { formatCurrency, formatDate } from '@/lib/formatters';
 import { hasCapability } from '@/lib/permissions';
 import { useOSStore } from '@/lib/store/os-store';
 import { useToast } from '@/components/ui/toast';
-import type { Department, Role } from '@/types/os';
+import type { Department, EmploymentStatus, Role, TeamMember } from '@/types/os';
 
 export default function TeamPage() {
   const { toast } = useToast();
@@ -33,13 +34,17 @@ export default function TeamPage() {
   const [tab, setTab] = useState<'directory' | 'leave'>('directory');
   const [search, setSearch] = useState('');
   const [deptFilter, setDeptFilter] = useState('ALL');
+  const [statusFilter, setStatusFilter] = useState('ALL');
+  const [editingMember, setEditingMember] = useState<TeamMember | null>(null);
 
   const [addOpen, setAddOpen] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
   const [jobTitle, setJobTitle] = useState('');
   const [department, setDepartment] = useState<Department>('Development');
   const [role, setRole] = useState<Role>('Team Member');
+  const [employmentStatus, setEmploymentStatus] = useState<EmploymentStatus>('Active');
   const [salary, setSalary] = useState('150000');
 
   const [leaveOpen, setLeaveOpen] = useState(false);
@@ -55,10 +60,11 @@ export default function TeamPage() {
     const q = search.trim().toLowerCase();
     return team.filter((m) => {
       if (deptFilter !== 'ALL' && m.department !== deptFilter) return false;
+      if (statusFilter !== 'ALL' && m.employmentStatus !== statusFilter) return false;
       if (!q) return true;
       return m.name.toLowerCase().includes(q) || m.jobTitle.toLowerCase().includes(q);
     });
-  }, [team, search, deptFilter]);
+  }, [team, search, deptFilter, statusFilter]);
 
   const handleAddMember = (e: React.FormEvent) => {
     e.preventDefault();
@@ -72,11 +78,12 @@ export default function TeamPage() {
     addTeamMember({
       name: name.trim(),
       email: email.trim(),
+      phone: phone.trim() || undefined,
       jobTitle: jobTitle.trim() || 'Team Member',
       department,
       role,
       joinDate: '2026-12-05',
-      employmentStatus: 'Active',
+      employmentStatus,
       avatarInitials: initials || 'SF',
       monthlySalaryPkr: Number(salary) || 150000,
       leaveBalanceDays: 14,
@@ -84,7 +91,9 @@ export default function TeamPage() {
     });
     setName('');
     setEmail('');
+    setPhone('');
     setJobTitle('');
+    setEmploymentStatus('Active');
     setAddOpen(false);
     toast({ title: 'Team member added' });
   };
@@ -169,6 +178,18 @@ export default function TeamPage() {
             ]}
           />
 
+          <FilterChips
+            value={statusFilter}
+            onChange={setStatusFilter}
+            options={[
+              { label: 'All Statuses', value: 'ALL' },
+              { label: 'Active', value: 'Active' },
+              { label: 'Internship', value: 'Internship' },
+              { label: 'On Leave', value: 'On Leave' },
+              { label: 'Inactive', value: 'Inactive' },
+            ]}
+          />
+
           <div className="space-y-2.5">
             {filtered.map((m) => (
               <ListCard key={m.id} href={`/team/${m.id}`} showChevron>
@@ -185,7 +206,23 @@ export default function TeamPage() {
                       <div className="truncate text-xs text-[#777783]">{m.jobTitle}</div>
                     </div>
                   </div>
-                  <StatusBadge label={m.employmentStatus} />
+                  <div className="flex items-center gap-2 shrink-0">
+                    <StatusBadge label={m.employmentStatus} />
+                    {canManageHR && (
+                      <button
+                        type="button"
+                        aria-label={`Edit ${m.name}`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          setEditingMember(m);
+                        }}
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#EEEEF1] bg-[#F7F7F9] text-[#20202A] hover:border-[#BD078F]/40 hover:text-[#70005F]"
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
                 </div>
                 <div className="mt-2 flex items-center justify-between text-[11px] text-[#777783]">
                   <span>{m.department}</span>
@@ -249,7 +286,10 @@ export default function TeamPage() {
         <form onSubmit={handleAddMember} className="space-y-3.5">
           <Input required className="h-11" value={name} onChange={(e) => setName(e.target.value)} placeholder="Full Name *" />
           <Input type="email" inputMode="email" required className="h-11" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Work Email *" />
-          <Input required className="h-11" value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} placeholder="Job Title *" />
+          <div className="grid grid-cols-2 gap-2.5">
+            <Input className="h-11" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Phone" />
+            <Input required className="h-11" value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} placeholder="Job Title *" />
+          </div>
           <div className="grid grid-cols-2 gap-2.5">
             <Select value={department} onChange={(e) => setDepartment(e.target.value as Department)} className="h-11">
               <option value="Development">Development</option>
@@ -265,10 +305,20 @@ export default function TeamPage() {
               <option value="CEO">CEO</option>
             </Select>
           </div>
-          <Input type="number" inputMode="numeric" className="h-11" value={salary} onChange={(e) => setSalary(e.target.value)} placeholder="Monthly Salary (PKR)" />
+          <div className="grid grid-cols-2 gap-2.5">
+            <Select value={employmentStatus} onChange={(e) => setEmploymentStatus(e.target.value as EmploymentStatus)} className="h-11">
+              <option value="Active">Active</option>
+              <option value="Internship">Internship</option>
+              <option value="On Leave">On Leave</option>
+              <option value="Inactive">Inactive</option>
+            </Select>
+            <Input type="number" inputMode="numeric" className="h-11" value={salary} onChange={(e) => setSalary(e.target.value)} placeholder="Monthly Salary (PKR)" />
+          </div>
           <Button type="submit" className="h-11 w-full justify-center">Add Member</Button>
         </form>
       </BottomSheet>
+
+      <EditMemberSheet member={editingMember} onClose={() => setEditingMember(null)} />
 
       <BottomSheet open={leaveOpen} onClose={() => setLeaveOpen(false)} title="Request Leave">
         <form onSubmit={handleLeaveSubmit} className="space-y-3.5">

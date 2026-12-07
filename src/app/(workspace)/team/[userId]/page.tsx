@@ -1,14 +1,15 @@
 'use client';
 
-import React, { use } from 'react';
+import React, { use, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Lock } from 'lucide-react';
+import { ArrowLeft, Lock, Pencil } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader } from '@/components/ui/card';
 import { StatusBadge } from '@/components/ui/badge';
 import { EmptyState } from '@/components/ui/empty-state';
 import { UserAvatar } from '@/components/ui/user-avatar';
+import { EditMemberSheet } from '@/components/team/edit-member-sheet';
 import { formatCurrency, formatDate } from '@/lib/formatters';
 import { hasCapability } from '@/lib/permissions';
 import { useOSStore } from '@/lib/store/os-store';
@@ -20,6 +21,7 @@ export default function TeamMemberProfilePage({
 }) {
   const { userId } = use(params);
   const { team, projects, tasks, leaveRequests, activeRole, currentUser, settings } = useOSStore();
+  const [editOpen, setEditOpen] = useState(false);
 
   const member = team.find((m) => m.id === userId);
   if (!member) {
@@ -36,9 +38,9 @@ export default function TeamMemberProfilePage({
     );
   }
 
+  const canManageHR = hasCapability(activeRole, 'team.manageHR');
   const canViewSalaries = hasCapability(activeRole, 'team.viewSalaries');
-  const canViewPersonalContact =
-    hasCapability(activeRole, 'team.manageHR') || member.id === currentUser.id;
+  const canViewPersonalContact = canManageHR || member.id === currentUser.id;
 
   const assignedProjects = projects.filter(
     (p) => p.managerId === member.id || p.memberIds.includes(member.id)
@@ -52,12 +54,20 @@ export default function TeamMemberProfilePage({
         title={member.name}
         description={`${member.jobTitle} · ${member.department} · Joined ${formatDate(member.joinDate)}`}
         actions={
-          <Link href="/team">
-            <Button variant="outline" size="sm">
-              <ArrowLeft className="h-3.5 w-3.5" />
-              Team Directory
-            </Button>
-          </Link>
+          <div className="flex items-center gap-2">
+            {canManageHR && (
+              <Button size="sm" onClick={() => setEditOpen(true)}>
+                <Pencil className="h-3.5 w-3.5" />
+                Edit Record
+              </Button>
+            )}
+            <Link href="/team">
+              <Button variant="outline" size="sm">
+                <ArrowLeft className="h-3.5 w-3.5" />
+                Team Directory
+              </Button>
+            </Link>
+          </div>
         }
       />
 
@@ -175,6 +185,8 @@ export default function TeamMemberProfilePage({
           )}
         </Card>
       </div>
+
+      <EditMemberSheet member={editOpen ? member : null} onClose={() => setEditOpen(false)} />
     </div>
   );
 }
