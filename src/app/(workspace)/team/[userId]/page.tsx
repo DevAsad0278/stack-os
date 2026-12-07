@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardHeader } from '@/components/ui/card';
 import { StatusBadge } from '@/components/ui/badge';
 import { EmptyState } from '@/components/ui/empty-state';
+import { UserAvatar } from '@/components/ui/user-avatar';
 import { formatCurrency, formatDate } from '@/lib/formatters';
 import { hasCapability } from '@/lib/permissions';
 import { useOSStore } from '@/lib/store/os-store';
@@ -63,9 +64,12 @@ export default function TeamMemberProfilePage({
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <Card className="p-5">
           <div className="flex items-center gap-3">
-            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#70005F] text-sm font-semibold text-white">
-              {member.avatarInitials}
-            </span>
+            <UserAvatar
+              name={member.name}
+              avatarInitials={member.avatarInitials}
+              avatarUrl={member.avatarUrl}
+              size="lg"
+            />
             <div>
               <div className="text-base font-semibold text-[#20202A]">{member.name}</div>
               <div className="text-xs text-[#777783]">{member.email}</div>

@@ -21,6 +21,7 @@ import {
 import { startRegistration } from '@simplewebauthn/browser';
 import { ListCard } from '@/components/ui/list-card';
 import { StatusBadge } from '@/components/ui/badge';
+import { UserAvatar } from '@/components/ui/user-avatar';
 import { hasCapability } from '@/lib/permissions';
 import { uploadToCloudinary } from '@/lib/cloudinary/client';
 import { useOSStore } from '@/lib/store/os-store';
@@ -167,17 +168,12 @@ export default function MorePage() {
       <div className="rounded-xl border border-[#EEEEF1] bg-[#F7F7F9]/70 p-4 space-y-3">
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
-            {currentUser.avatarUrl ? (
-              <img
-                src={currentUser.avatarUrl}
-                alt={currentUser.name}
-                className="h-12 w-12 shrink-0 rounded-full object-cover border border-[#EEEEF1]"
-              />
-            ) : (
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#70005F] text-sm font-semibold text-white">
-                {currentUser.avatarInitials}
-              </span>
-            )}
+            <UserAvatar
+              name={currentUser.name}
+              avatarInitials={currentUser.avatarInitials}
+              avatarUrl={currentUser.avatarUrl}
+              size="lg"
+            />
             <div className="min-w-0">
               <div className="truncate text-sm font-semibold text-[#20202A]">{currentUser.name}</div>
               <div className="truncate text-xs text-[#777783]">{currentUser.jobTitle}</div>

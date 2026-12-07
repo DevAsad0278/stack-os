@@ -10,6 +10,7 @@ import { StatusBadge } from '@/components/ui/badge';
 import { Dialog } from '@/components/ui/dialog';
 import { Input, Select, Textarea } from '@/components/ui/input';
 import { EmptyState } from '@/components/ui/empty-state';
+import { UserAvatar } from '@/components/ui/user-avatar';
 import { formatCurrency, formatDate } from '@/lib/formatters';
 import { hasCapability } from '@/lib/permissions';
 import { calcInvoiceAmounts, calcProjectProgress } from '@/lib/selectors';
@@ -346,9 +347,12 @@ export default function ProjectDetailPage({
                 className="flex items-center justify-between px-5 py-3 hover:bg-[#F7F7F9]/60"
               >
                 <div className="flex items-center gap-3">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#70005F]/10 text-xs font-semibold text-[#70005F]">
-                    {m.avatarInitials}
-                  </span>
+                  <UserAvatar
+                    name={m.name}
+                    avatarInitials={m.avatarInitials}
+                    avatarUrl={m.avatarUrl}
+                    size="sm"
+                  />
                   <div>
                     <div className="text-sm font-medium text-[#20202A]">{m.name}</div>
                     <div className="text-xs text-[#777783]">{m.jobTitle}</div>

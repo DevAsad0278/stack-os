@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/ui/badge';
 import { BottomSheet } from '@/components/ui/bottom-sheet';
 import { ListCard } from '@/components/ui/list-card';
+import { UserAvatar } from '@/components/ui/user-avatar';
 import { formatCompactCurrency, formatCurrency, formatDate, isOverdueDate } from '@/lib/formatters';
 import { hasCapability } from '@/lib/permissions';
 import { calcFinanceSummary, calcProjectProgress } from '@/lib/selectors';
@@ -102,9 +103,12 @@ export default function MobileHomePage() {
       {/* Greeting Header */}
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#70005F] text-xs font-semibold text-white">
-            {currentUser.avatarInitials}
-          </span>
+          <UserAvatar
+            name={currentUser.name}
+            avatarInitials={currentUser.avatarInitials}
+            avatarUrl={currentUser.avatarUrl}
+            size="md"
+          />
           <div className="min-w-0">
             <h1 className="truncate text-base font-semibold text-[#20202A]">
               Hi, {currentUser.name.split(' ')[0]}

@@ -10,6 +10,7 @@ import { StatusBadge } from '@/components/ui/badge';
 import { FilterChips } from '@/components/ui/filter-chips';
 import { ListCard } from '@/components/ui/list-card';
 import { BottomSheet } from '@/components/ui/bottom-sheet';
+import { UserAvatar } from '@/components/ui/user-avatar';
 import { formatCurrency, formatDate } from '@/lib/formatters';
 import { hasCapability } from '@/lib/permissions';
 import { useOSStore } from '@/lib/store/os-store';
@@ -173,9 +174,12 @@ export default function TeamPage() {
               <ListCard key={m.id} href={`/team/${m.id}`} showChevron>
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#70005F]/10 text-xs font-semibold text-[#70005F]">
-                      {m.avatarInitials}
-                    </span>
+                    <UserAvatar
+                      name={m.name}
+                      avatarInitials={m.avatarInitials}
+                      avatarUrl={m.avatarUrl}
+                      size="md"
+                    />
                     <div className="min-w-0">
                       <div className="truncate text-sm font-semibold text-[#20202A]">{m.name}</div>
                       <div className="truncate text-xs text-[#777783]">{m.jobTitle}</div>
