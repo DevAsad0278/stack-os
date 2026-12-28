@@ -20,16 +20,32 @@ export interface StudentSubmissionRow {
   created_at: string;
 }
 
+async function ensureStudentSubmissionsTable() {
+  await query(`
+    CREATE TABLE IF NOT EXISTS sf_student_submissions (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      student_name TEXT NOT NULL,
+      student_class TEXT NOT NULL,
+      phone_number TEXT NOT NULL,
+      description TEXT NOT NULL DEFAULT '',
+      status TEXT NOT NULL DEFAULT 'New' CHECK (status IN ('New', 'Reviewed', 'Contacted')),
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `);
+}
+
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const parsed = createSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
-        { error: parsed.error.issues[0]?.message ?? 'Please fill all required fields.' },
+        { error: parsed.error.issues[0]?.message ?? 'Please complete all required fields.' },
         { status: 400 }
       );
     }
+
+    await ensureStudentSubmissionsTable();
 
     const d = parsed.data;
     const rows = await query<{ id: string }>(
@@ -39,26 +55,33 @@ export async function POST(req: NextRequest) {
       [d.studentName, d.studentClass, d.phoneNumber, d.description]
     );
 
-    // Notify active CEO users
-    const ceos = await query<{ id: string }>(
-      `SELECT id FROM sf_users WHERE role = 'CEO' AND active = TRUE`
-    );
-    for (const ceo of ceos) {
-      await query(
-        `INSERT INTO sf_notifications (recipient_id, type, title, message, href)
-         VALUES ($1, 'HR', $2, $3, '/student-forms')`,
-        [
-          ceo.id,
-          'New Student Form Submission',
-          `${d.studentName} (${d.studentClass}) · ${d.phoneNumber}`,
-        ]
+    // Notify active CEO users without blocking form submission if notification insert fails
+    try {
+      const ceos = await query<{ id: string }>(
+        `SELECT id FROM sf_users WHERE role = 'CEO' AND active = TRUE`
       );
+      for (const ceo of ceos) {
+        await query(
+          `INSERT INTO sf_notifications (recipient_id, type, title, message, href)
+           VALUES ($1, 'HR', $2, $3, '/student-forms')`,
+          [
+            ceo.id,
+            'New Student Form Submission',
+            `${d.studentName} (${d.studentClass}) · ${d.phoneNumber}`,
+          ]
+        );
+      }
+    } catch (notifyErr) {
+      console.error('[student-forms notify]', notifyErr);
     }
 
     return NextResponse.json({ ok: true, id: rows[0]?.id }, { status: 201 });
   } catch (err) {
     console.error('[student-forms POST]', err);
-    return NextResponse.json({ error: 'Unable to submit form right now.' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'We could not submit your form right now. Please try again shortly.' },
+      { status: 500 }
+    );
   }
 }
 
@@ -68,6 +91,8 @@ export async function GET() {
   if (auth.user.role !== 'CEO') {
     return NextResponse.json({ error: 'Forbidden: CEO access required.' }, { status: 403 });
   }
+
+  await ensureStudentSubmissionsTable();
 
   const rows = await query<StudentSubmissionRow>(
     `SELECT id, student_name, student_class, phone_number, description, status, created_at

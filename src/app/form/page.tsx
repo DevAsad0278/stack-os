@@ -73,9 +73,9 @@ export default function PublicStudentFormPage() {
                 <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
                   <CheckCircle2 className="h-7 w-7" />
                 </div>
-                <h1 className="text-lg font-bold text-[#20202A]">Form Submitted!</h1>
+                <h1 className="text-lg font-bold text-[#20202A]">Submission Received</h1>
                 <p className="text-xs text-[#777783]">
-                  Aapka data Stack Fellows team ko receive ho gaya hai. Hum jald aap se rabta karenge.
+                  Thank you for registering with Stack Fellows. Our team has received your details and will contact you shortly.
                 </p>
                 <Button
                   type="button"
@@ -90,7 +90,7 @@ export default function PublicStudentFormPage() {
               <>
                 <h1 className="text-base font-bold text-[#20202A]">Student Details</h1>
                 <p className="mt-0.5 text-[11px] text-[#777783]">
-                  Apni maloomat neeche darj karein (login ki zaroorat nahi hai).
+                  Please complete the form below. No account login is required.
                 </p>
 
                 <form onSubmit={handleSubmit} className="mt-3.5 space-y-2.5">
@@ -120,7 +120,7 @@ export default function PublicStudentFormPage() {
                         required
                         value={studentClass}
                         onChange={(e) => setStudentClass(e.target.value)}
-                        placeholder="e.g. Batch 61 / Web Dev / BSCS"
+                        placeholder="e.g. Batch 61, Web Development, or BSCS"
                         className="h-10 rounded-xl bg-[#F7F7F9]/70 pl-10"
                       />
                     </div>
@@ -154,7 +154,7 @@ export default function PublicStudentFormPage() {
                         rows={2}
                         value={description}
                         onChange={(e) => setDescription(e.target.value)}
-                        placeholder="Apna message, course interest ya details likhein..."
+                        placeholder="Share your course interest, background, or any notes..."
                         className="rounded-xl bg-[#F7F7F9]/70 pl-10 pt-2"
                       />
                     </div>
@@ -181,7 +181,7 @@ export default function PublicStudentFormPage() {
         </div>
 
         <p className="relative z-10 pt-2 text-center text-[11px] text-[#777783]">
-          Stack Fellows · Student Intake Form
+          Stack Fellows · Official Student Intake
         </p>
       </div>
     </div>
