@@ -1,18 +1,27 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { AmbientBackground, BottomWave } from './brand-ambient';
 
 export function BootGate({ children }: { children: React.ReactNode }) {
-  const [stage, setStage] = useState<'splash' | 'loading' | 'ready'>('splash');
+  const pathname = usePathname();
+  const skipSplash = pathname === '/form';
+  const [stage, setStage] = useState<'splash' | 'loading' | 'ready'>(
+    skipSplash ? 'ready' : 'splash'
+  );
   const [progress, setProgress] = useState(56);
 
   useEffect(() => {
+    if (skipSplash) {
+      setStage('ready');
+      return;
+    }
     const t1 = setTimeout(() => {
       setStage('loading');
     }, 1200);
     return () => clearTimeout(t1);
-  }, []);
+  }, [skipSplash]);
 
   useEffect(() => {
     if (stage !== 'loading') return;

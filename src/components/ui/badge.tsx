@@ -24,6 +24,8 @@ const STATUS_MAP: Record<string, BadgeTone> = {
   Won: 'success',
 
   'In Progress': 'magenta',
+  New: 'magenta',
+  Reviewed: 'purple',
   Internship: 'purple',
   Issued: 'purple',
   Sent: 'purple',

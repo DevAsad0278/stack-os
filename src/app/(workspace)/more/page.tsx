@@ -13,6 +13,7 @@ import {
   FileText,
   Fingerprint,
   FolderOpen,
+  GraduationCap,
   LogOut,
   Receipt,
   Settings,
@@ -51,6 +52,7 @@ export default function MorePage() {
   const canViewFinance = hasCapability(activeRole, 'finance.view');
   const canManageInvoices = hasCapability(activeRole, 'invoices.manage');
   const canManageSettings = hasCapability(activeRole, 'settings.manage');
+  const isCeo = activeRole === 'CEO';
 
   const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -119,6 +121,16 @@ export default function MorePage() {
       title: 'People & Schedule',
       items: [
         { label: 'Team & HR', sub: 'Directory, leave & profiles', href: '/team', icon: UserCheck },
+        ...(isCeo
+          ? [
+              {
+                label: 'Student Forms',
+                sub: 'Public /form submissions',
+                href: '/student-forms',
+                icon: GraduationCap,
+              },
+            ]
+          : []),
         { label: 'Calendar', sub: 'Milestones, tasks & meetings', href: '/calendar', icon: CalendarDays },
       ],
     },

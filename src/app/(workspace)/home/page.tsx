@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { CalendarRange, Plus, SlidersHorizontal } from 'lucide-react';
+import { CalendarRange, GraduationCap, Plus, SlidersHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/ui/badge';
 import { BottomSheet } from '@/components/ui/bottom-sheet';
@@ -34,6 +34,28 @@ export default function MobileHomePage() {
 
   const [period, setPeriod] = useState<PeriodFilter>('month');
   const [filterOpen, setFilterOpen] = useState(false);
+  const [studentForms, setStudentForms] = useState<
+    Array<{
+      id: string;
+      studentName: string;
+      studentClass: string;
+      phoneNumber: string;
+      status: string;
+      createdAt: string;
+    }>
+  >([]);
+
+  const isCeo = activeRole === 'CEO';
+
+  useEffect(() => {
+    if (!isCeo) return;
+    fetch('/api/student-forms', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { submissions?: typeof studentForms } | null) => {
+        if (d?.submissions) setStudentForms(d.submissions);
+      })
+      .catch(() => {});
+  }, [isCeo]);
 
   const canViewFinance = hasCapability(activeRole, 'finance.view');
   const canManageClients = hasCapability(activeRole, 'clients.manage');
@@ -281,6 +303,46 @@ export default function MobileHomePage() {
               </ListCard>
             ))}
           </div>
+        </section>
+      )}
+
+      {/* CEO Student Form Submissions */}
+      {isCeo && (
+        <section className="space-y-2.5">
+          <div className="flex items-center justify-between">
+            <h2 className="flex items-center gap-1.5 text-sm font-semibold text-[#20202A]">
+              <GraduationCap className="h-4 w-4 text-[#70005F]" />
+              Student Forms ({studentForms.length})
+            </h2>
+            <Link href="/student-forms" className="text-xs font-medium text-[#BD078F]">
+              View All
+            </Link>
+          </div>
+          {studentForms.length === 0 ? (
+            <ListCard href="/student-forms">
+              <div className="text-xs text-[#777783]">
+                No student submissions yet. Share <span className="font-medium text-[#20202A]">app.stackfellows.com/form</span>.
+              </div>
+            </ListCard>
+          ) : (
+            <div className="space-y-2">
+              {studentForms.slice(0, 3).map((sub) => (
+                <ListCard key={sub.id} href="/student-forms" showChevron>
+                  <div className="flex items-center justify-between gap-2 min-w-0">
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate text-sm font-medium text-[#20202A]">
+                        {sub.studentName}
+                      </div>
+                      <div className="truncate text-xs text-[#777783]">
+                        {sub.studentClass} · {sub.phoneNumber}
+                      </div>
+                    </div>
+                    <StatusBadge label={sub.status} />
+                  </div>
+                </ListCard>
+              ))}
+            </div>
+          )}
         </section>
       )}
 

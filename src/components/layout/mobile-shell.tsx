@@ -22,6 +22,7 @@ function getScreenTitle(pathname: string): string {
   if (pathname === '/more') return 'More';
   if (pathname === '/team') return 'Team & HR';
   if (pathname.startsWith('/team/')) return 'Employee Profile';
+  if (pathname === '/student-forms') return 'Student Forms';
   if (pathname === '/finance') return 'Finance';
   if (pathname === '/expenses') return 'Expenses';
   if (pathname === '/invoices') return 'Invoices';
