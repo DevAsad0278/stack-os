@@ -91,8 +91,8 @@ function ResetPasswordForm() {
 
 export default function ResetPasswordPage() {
   return (
-    <div className="min-h-screen bg-[#F7F7F9]">
-      <div className="relative mx-auto flex min-h-screen w-full max-w-md flex-col justify-center overflow-hidden border-x border-[#EEEEF1] bg-white px-5 pb-36 pt-10">
+    <div className="min-h-[100dvh] bg-[#F7F7F9]">
+      <div className="relative mx-auto flex min-h-[100dvh] w-full max-w-md flex-col justify-center overflow-hidden border-x border-[#EEEEF1] bg-white px-4 py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
         <AmbientBackground />
         <TopRightWave />
         <Suspense fallback={<div className="text-center text-xs text-[#777783]">Loading...</div>}>

@@ -54,8 +54,8 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
 
   if (loading || !authenticated) {
     return (
-      <div className="min-h-screen w-full bg-[#F7F7F9]">
-        <div className="mx-auto flex min-h-screen w-full max-w-md flex-col items-center justify-center border-x border-[#EEEEF1] bg-white p-6 text-center">
+      <div className="min-h-[100dvh] w-full bg-[#F7F7F9]">
+        <div className="mx-auto flex min-h-[100dvh] w-full max-w-md flex-col items-center justify-center border-x border-[#EEEEF1] bg-white p-6 text-center">
           <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#EEEEF1] border-t-[#F20B87]" />
           <p className="mt-3 text-xs text-[#777783]">Loading workspace...</p>
         </div>
@@ -64,8 +64,8 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen w-full overflow-x-hidden bg-[#F7F7F9] text-[#20202A]">
-      <div className="relative mx-auto flex min-h-screen w-full max-w-md min-w-0 flex-col overflow-x-hidden border-x border-[#EEEEF1] bg-white shadow-sm">
+    <div className="min-h-[100dvh] w-full overflow-x-hidden bg-[#F7F7F9] text-[#20202A]">
+      <div className="relative mx-auto flex min-h-[100dvh] w-full max-w-md min-w-0 flex-col overflow-x-hidden border-x border-[#EEEEF1] bg-white shadow-sm">
         <AmbientBackground />
         <header className="no-print sticky top-0 z-30 flex h-14 w-full items-center justify-between gap-2 border-b border-[#EEEEF1]/90 bg-white/85 px-4 backdrop-blur-md">
           <div className="flex min-w-0 items-center gap-2.5">

@@ -19,6 +19,8 @@ body {
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   max-width: 100%;
   overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .tabular-nums {

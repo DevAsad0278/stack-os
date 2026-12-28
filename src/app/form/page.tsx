@@ -53,25 +53,25 @@ export default function PublicStudentFormPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F7F7F9]">
-      <div className="relative mx-auto flex min-h-screen w-full max-w-md flex-col justify-between overflow-hidden border-x border-[#EEEEF1] bg-white px-5 py-8 shadow-sm">
+    <div className="min-h-[100dvh] bg-[#F7F7F9]">
+      <div className="relative mx-auto flex min-h-[100dvh] w-full max-w-md flex-col justify-between overflow-hidden border-x border-[#EEEEF1] bg-white px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] shadow-sm">
         <AmbientBackground />
         <BottomWave />
 
-        <div className="relative z-10 flex flex-col items-center">
-          <img src="/logo.jpeg" alt="Stack Fellows" className="h-14 w-14 object-contain" />
-          <div className="mt-2.5 text-lg font-extrabold tracking-wide text-[#20202A]">
+        <div className="relative z-10 flex flex-1 flex-col items-center justify-center">
+          <img src="/logo.jpeg" alt="Stack Fellows" className="h-12 w-12 rounded-xl object-contain" />
+          <div className="mt-1.5 text-base font-extrabold tracking-wide text-[#20202A]">
             STACK FELLOWS
           </div>
           <div className="text-[10px] font-medium tracking-[0.26em] text-[#777783]">
             STUDENT REGISTRATION FORM
           </div>
 
-          <div className="mt-6 w-full rounded-[24px] border border-[#EEEEF1] bg-white/95 p-5 shadow-[0_14px_40px_rgba(32,32,42,0.06)] backdrop-blur-sm">
+          <div className="mt-3.5 w-full rounded-[22px] border border-[#EEEEF1] bg-white/95 p-4 sm:p-5 shadow-[0_14px_40px_rgba(32,32,42,0.06)] backdrop-blur-sm">
             {submitted ? (
-              <div className="py-6 text-center space-y-3">
-                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
-                  <CheckCircle2 className="h-8 w-8" />
+              <div className="py-5 text-center space-y-3">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+                  <CheckCircle2 className="h-7 w-7" />
                 </div>
                 <h1 className="text-lg font-bold text-[#20202A]">Form Submitted!</h1>
                 <p className="text-xs text-[#777783]">
@@ -88,14 +88,14 @@ export default function PublicStudentFormPage() {
               </div>
             ) : (
               <>
-                <h1 className="text-lg font-bold text-[#20202A]">Student Details</h1>
-                <p className="mt-0.5 text-xs text-[#777783]">
+                <h1 className="text-base font-bold text-[#20202A]">Student Details</h1>
+                <p className="mt-0.5 text-[11px] text-[#777783]">
                   Apni maloomat neeche darj karein (login ki zaroorat nahi hai).
                 </p>
 
-                <form onSubmit={handleSubmit} className="mt-5 space-y-3.5">
+                <form onSubmit={handleSubmit} className="mt-3.5 space-y-2.5">
                   <div>
-                    <label className="mb-1.5 block text-xs font-medium text-[#20202A]">
+                    <label className="mb-1 block text-xs font-medium text-[#20202A]">
                       Student Name *
                     </label>
                     <div className="relative">
@@ -105,13 +105,13 @@ export default function PublicStudentFormPage() {
                         value={studentName}
                         onChange={(e) => setStudentName(e.target.value)}
                         placeholder="e.g. Ali Raza"
-                        className="h-11 rounded-xl bg-[#F7F7F9]/70 pl-10"
+                        className="h-10 rounded-xl bg-[#F7F7F9]/70 pl-10"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="mb-1.5 block text-xs font-medium text-[#20202A]">
+                    <label className="mb-1 block text-xs font-medium text-[#20202A]">
                       Class *
                     </label>
                     <div className="relative">
@@ -121,13 +121,13 @@ export default function PublicStudentFormPage() {
                         value={studentClass}
                         onChange={(e) => setStudentClass(e.target.value)}
                         placeholder="e.g. Batch 61 / Web Dev / BSCS"
-                        className="h-11 rounded-xl bg-[#F7F7F9]/70 pl-10"
+                        className="h-10 rounded-xl bg-[#F7F7F9]/70 pl-10"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="mb-1.5 block text-xs font-medium text-[#20202A]">
+                    <label className="mb-1 block text-xs font-medium text-[#20202A]">
                       Phone Number *
                     </label>
                     <div className="relative">
@@ -139,23 +139,23 @@ export default function PublicStudentFormPage() {
                         value={phoneNumber}
                         onChange={(e) => setPhoneNumber(e.target.value)}
                         placeholder="03XX-XXXXXXX"
-                        className="h-11 rounded-xl bg-[#F7F7F9]/70 pl-10"
+                        className="h-10 rounded-xl bg-[#F7F7F9]/70 pl-10"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="mb-1.5 block text-xs font-medium text-[#20202A]">
+                    <label className="mb-1 block text-xs font-medium text-[#20202A]">
                       Description
                     </label>
                     <div className="relative">
-                      <FileText className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-[#777783]" />
+                      <FileText className="pointer-events-none absolute left-3.5 top-2.5 h-4 w-4 text-[#777783]" />
                       <Textarea
-                        rows={3}
+                        rows={2}
                         value={description}
                         onChange={(e) => setDescription(e.target.value)}
                         placeholder="Apna message, course interest ya details likhein..."
-                        className="rounded-xl bg-[#F7F7F9]/70 pl-10 pt-2.5"
+                        className="rounded-xl bg-[#F7F7F9]/70 pl-10 pt-2"
                       />
                     </div>
                   </div>
@@ -169,7 +169,7 @@ export default function PublicStudentFormPage() {
                   <Button
                     type="submit"
                     disabled={submitting}
-                    className="h-12 w-full justify-center rounded-xl text-sm font-semibold"
+                    className="h-11 w-full justify-center rounded-xl text-sm font-semibold"
                   >
                     <Send className="h-4 w-4" />
                     {submitting ? 'Submitting...' : 'Submit Form'}
@@ -180,7 +180,7 @@ export default function PublicStudentFormPage() {
           </div>
         </div>
 
-        <p className="relative z-10 mt-6 text-center text-[11px] text-[#777783]">
+        <p className="relative z-10 pt-2 text-center text-[11px] text-[#777783]">
           Stack Fellows · Student Intake Form
         </p>
       </div>

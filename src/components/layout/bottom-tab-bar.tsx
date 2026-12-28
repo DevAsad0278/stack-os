@@ -23,7 +23,7 @@ export function BottomTabBar() {
   return (
     <nav
       aria-label="Primary Mobile Navigation"
-      className="no-print fixed bottom-0 left-0 right-0 z-40 mx-auto w-full max-w-md overflow-hidden border-t border-[#EEEEF1] bg-white/95 backdrop-blur-sm"
+      className="no-print fixed bottom-0 left-0 right-0 z-40 mx-auto w-full max-w-md overflow-hidden border-t border-[#EEEEF1] bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm"
     >
       <div className="grid h-16 w-full grid-cols-5 items-center px-1">
         {TABS.map((tab) => {
